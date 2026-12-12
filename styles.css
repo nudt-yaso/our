@@ -1394,6 +1394,15 @@ html[data-theme="night"] .field input[type="date"]{ color-scheme:dark; }
 .emoji-pick button:hover{ background:color-mix(in srgb, var(--ink) 5%, transparent); transform:translateY(-1px); }
 .emoji-pick button.is-on{ border-color:var(--vermilion); background:var(--vermilion-soft); }
 
+/* 生日信：顶栏的小蛋糕，生日前后轻轻跳一下 */
+#btn-birthday.is-bday svg{ stroke:var(--vermilion); animation:cakeBounce 2.6s var(--ease) infinite; transform-origin:50% 90%; }
+@keyframes cakeBounce{
+  0%, 74%, 100%{ transform:translateY(0) rotate(0deg); }
+  80%{ transform:translateY(-2px) rotate(-5deg); }
+  86%{ transform:translateY(0) rotate(4deg); }
+  92%{ transform:translateY(-1px) rotate(-2deg); }
+}
+
 /* 心情：表情 + 名字，点哪个都看得懂是什么意思 */
 .emoji-pick .mood-pill{
   width:auto; height:auto; min-width:0;
