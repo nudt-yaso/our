@@ -2538,6 +2538,10 @@
         <button class="btn btn-sm" id="set-mood" type="button">管理</button>
       </div>
       <div class="set-row">
+        <div class="set-label"><b>生日信</b><span>一页信 + 那段音乐 · 首页顶上也有一块小蛋糕</span></div>
+        <button class="btn btn-sm" id="set-bday" type="button">打开</button>
+      </div>
+      <div class="set-row">
         <div class="set-label"><b>导出同步包</b><span>一个 JSON 文件，发给她，或带到新手机</span></div>
         <button class="btn btn-sm" id="set-export" type="button">导出</button>
       </div>
@@ -2587,6 +2591,7 @@
       $('#set-sync', root).onclick = () => { closeModal(); setTimeout(openSyncModal, 120); };
       $('#set-qbank', root).onclick = () => { closeModal(); setTimeout(openQaBankModal, 120); };
       $('#set-mood', root).onclick = () => { closeModal(); setTimeout(openMoodBankModal, 120); };
+      $('#set-bday', root).onclick = () => { location.href = './birthday.html'; };
 
       $('#set-install', root).onclick = () => {
         if (location.protocol === 'file:') {
@@ -3032,6 +3037,18 @@
     // 顶栏
     $('#btn-settings').onclick = openSettings;
     $('#btn-poster').onclick = openPoster;
+
+    // 生日信：单独一页（带落桂和音乐），点开就去
+    const bdayBtn = $('#btn-birthday');
+    if (bdayBtn) {
+      bdayBtn.onclick = () => { location.href = './birthday.html'; };
+      // 生日前后三天，让它轻轻跳一下，别错过
+      try {
+        const now = new Date();
+        const mark = new Date(now.getFullYear(), 11, 12).getTime();   // 12 月 12 日
+        if (Math.abs(now.getTime() - mark) <= 3 * 86400000) bdayBtn.classList.add('is-bday');
+      } catch (e) { }
+    }
 
     // 首页
     $('#h-add').onclick = () => openMomentModal('heart');
