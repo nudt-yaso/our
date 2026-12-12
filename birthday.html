@@ -91,7 +91,14 @@ svg{display:block}
 #bgm-btn .note{font-size:14px;line-height:1}
 #bgm-btn.is-playing .note{animation:spin 3.4s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-#bgm-btn.is-off{opacity:.55}
+#bgm-btn.is-off{
+  opacity:1; color:#b7402b; border-color:rgba(183,64,43,.42);
+  animation:hintPulse 1.9s ease-in-out infinite;
+}
+@keyframes hintPulse{
+  0%,100%{ box-shadow:0 0 0 0 rgba(183,64,43,.26), 0 6px 16px -10px rgba(90,66,34,.6); }
+  50%{ box-shadow:0 0 0 8px rgba(183,64,43,0), 0 6px 16px -10px rgba(90,66,34,.6); }
+}
 
 @media (min-width:700px){
   body{background:#e9e1d0}
@@ -236,19 +243,43 @@ svg{display:block}
   bgm.addEventListener('playing', function(){ paint(true); });
   bgm.addEventListener('pause', function(){ paint(false); });
 
-  /* 一进页面就试着放；手机不让自动放的话，点一下 ♪ 就行 */
+  /* ---------- 自动播放：能自动就自动，实在不让就等第一次动一下 ---------- */
   paint(false);
-  playMusic();
-  window.addEventListener('load', playMusic);
-  document.addEventListener('touchstart', function once(){
-    if (bgm.paused && !MANUAL) playMusic();
-  }, { once: true, passive: true });
-  document.addEventListener('click', function once(){
-    if (bgm.paused && !MANUAL) playMusic();
-  }, { once: true });
+
+  var tries = 0, retryTimer = null;
+
+  function attempt(){
+    if (MANUAL || !bgm.paused) return;
+    playMusic();
+    tries++;
+    // 前 12 秒每 1.2 秒再试一次（有些内核要等页面“真的活了”才放行）
+    if (tries < 10) {
+      clearTimeout(retryTimer);
+      retryTimer = setTimeout(attempt, 1200);
+    }
+  }
+
+  attempt();
+  window.addEventListener('load', attempt);
+  window.addEventListener('pageshow', attempt);
+  document.addEventListener('DOMContentLoaded', attempt);
+
+  // 任何一次触摸 / 点击 / 滚动 / 按键都算“用户跟页面互动过了”，立刻放
+  function onFirstGesture(){
+    if (!MANUAL && bgm.paused) playMusic();
+  }
+  ['touchstart','touchend','pointerdown','mousedown','click','keydown','wheel','scroll','touchmove']
+    .forEach(function(ev){
+      document.addEventListener(ev, onFirstGesture, { once: true, passive: true });
+      window.addEventListener(ev, onFirstGesture, { once: true, passive: true });
+    });
+
   document.addEventListener('visibilitychange', function(){
     if (document.visibilityState === 'visible' && !MANUAL && bgm.paused) playMusic();
   });
+
+  // 万一 play() 被拒绝，窗口拿到焦点了再试一次
+  window.addEventListener('focus', onFirstGesture);
 
   /* ================= 落桂 ================= */
   var PETAL = '<svg viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg">'
