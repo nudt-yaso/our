@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f2e6">
+<meta name="format-detection" content="telephone=no">
+<title>帮我砍一刀，就差你了！</title>
+<meta name="description" content="还差 0.01 元就能提现，帮帮我嘛～">
+<meta property="og:title" content="帮我砍一刀，就差你了！">
+<meta property="og:description" content="还差 0.01 元就能提现，帮帮我嘛～">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f3e6cc'/%3E%3Cpath d='M6 10h20v13H6z' fill='%23fdf8ec' stroke='%23a8845a' stroke-width='1.2'/%3E%3Cpath d='M6 10l10 8 10-8' fill='none' stroke='%23a8845a' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:
+    radial-gradient(90% 48% at 50% 0,rgba(255,253,247,.92),rgba(255,253,247,0) 64%),
+    radial-gradient(75% 42% at 84% 100%,rgba(226,198,152,.22),rgba(255,255,255,0) 72%),
+    #f8f2e6;
+  background-attachment:fixed;
+  color:#3a3128;
+  font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC","STSong","Source Han Serif SC","Noto Serif CJK SC","SimSun",serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+  touch-action:manipulation;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{display:block}
+
+/* ---------- 落桂 ---------- */
+.petals{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.petal{position:absolute;top:-6vh;will-change:transform;animation:drop linear infinite}
+@keyframes drop{
+  0%{transform:translate3d(0,-8vh,0) rotate(0deg)}
+  100%{transform:translate3d(var(--dx,20px),110vh,0) rotate(var(--rot,200deg))}
+}
+.petal svg{width:100%;height:100%;filter:blur(.2px)}
+
+/* ---------- 信 ---------- */
+#letter{
+  display:block;position:relative;z-index:2;
+  background:transparent;
+  animation:fadeIn .9s cubic-bezier(.2,.8,.25,1) both;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#letter::before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.055;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:160px 160px;
+}
+
+.paper{
+  position:relative;z-index:2;max-width:620px;margin:0 auto;
+  padding:calc(46px + env(safe-area-inset-top)) 26px calc(88px + env(safe-area-inset-bottom));
+}
+.salut{
+  font-size:clamp(17px,4.6vw,18.5px);line-height:2;color:#3a3128;
+  margin-bottom:.5em;letter-spacing:.02em;
+}
+.body p{
+  font-size:clamp(17px,4.6vw,18.5px);line-height:2.06;color:#3a3128;
+  text-indent:2em;letter-spacing:.015em;margin-bottom:.5em;
+  opacity:0;transform:translateY(8px);
+  transition:opacity .75s ease,transform .75s ease;
+}
+.body p.in{opacity:1;transform:none}
+.body p.last{margin-top:1.05em}
+
+.sign{margin-top:34px;text-align:right}
+.sign .s1{font-size:15.5px;color:#5b4a37;letter-spacing:.04em;line-height:1.9}
+.sign .s2{font-size:12.5px;color:#a3937e;margin-top:8px;letter-spacing:.06em}
+
+/* ---------- 音乐 + 返回 ---------- */
+.topbar{
+  position:fixed;z-index:9;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none;
+}
+.topbar button{
+  pointer-events:auto;
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 13px;border-radius:999px;
+  background:rgba(253,248,236,.86);color:#7a6349;
+  border:1px solid rgba(168,132,90,.28);
+  font-size:12.5px;letter-spacing:.04em;
+  backdrop-filter:blur(6px);
+  box-shadow:0 6px 16px -10px rgba(90,66,34,.6);
+  transition:transform .15s ease,opacity .2s ease;
+}
+.topbar button:active{transform:scale(.96)}
+#bgm-btn .note{font-size:14px;line-height:1}
+#bgm-btn.is-playing .note{animation:spin 3.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#bgm-btn.is-off{opacity:.55}
+
+@media (min-width:700px){
+  body{background:#e9e1d0}
+  .paper{
+    background:#f8f2e6;margin:0 auto;
+    box-shadow:0 30px 70px -30px rgba(90,66,34,.35),0 0 0 1px rgba(150,120,80,.08);
+    padding:64px 58px 72px;min-height:100vh;
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .petals{display:none}
+  .body p{opacity:1;transform:none;transition:none}
+  #letter{animation:none}
+  #bgm-btn.is-playing .note{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div class="petals" id="petals" aria-hidden="true"></div>
+
+<div class="topbar">
+  <button id="back-btn" type="button" aria-label="回到拾玖时光">← 回到册子</button>
+  <button id="bgm-btn" type="button" aria-label="背景音乐">
+    <span class="note">♪</span><span id="bgm-txt">音乐</span>
+  </button>
+</div>
+
+<main id="letter">
+  <div class="paper">
+    <p class="salut" id="salut">宝宝：</p>
+
+    <div class="body" id="body">
+      <p>不知不觉，我们已经相恋55天啦，时间过得好快呀。每一天我都觉得好幸福好幸福，因为我遇见了宝宝。</p>
+      <p>我们彼此珍视、彼此爱恋。我总会想起那个桂花飘香的时节，两颗心越靠越近，桂花香散去，我们的心却贴在了一起。</p>
+      <p>我们之间有开心、有感动、有悲伤，也有争执，酸甜苦辣，真实、丰富而迷人。我们没有因为争执和悲伤而渐行渐远，反而因为争执后的理解而愈发亲密，因为悲伤后的安抚而更加依恋彼此。</p>
+      <p>我们隔着方寸屏幕传递爱与思念，总是聊到深夜也不愿睡去，我们畅想未来，憧憬着规划着属于我们的美好生活。我们活在彼此的当下，也活在彼此的未来。</p>
+      <p>今天是宝宝的生日，我特别开心，也有一点遗憾，错过了宝宝前20个生日，21岁的生日也没能陪在宝宝身边，好想早点遇到宝宝呀。</p>
+      <p>思念如潮水般涌来，我好想立刻来到宝宝的身边，擦干宝宝为我流的眼泪，好想拥抱宝宝，感受宝宝为我而加速跳动的心，好想吻宝宝，抚慰宝宝因思念而生的悲伤和寂寞。</p>
+      <p>我好爱你呀宝宝。这是我陪宝宝度过的第一个生日，未来还有好多好多个呢，好期待，好期待。</p>
+      <p>宝宝，我已经找不到合适的语言来形容我有多爱你呀，我只知道，我要和宝宝永远永远在一起。</p>
+      <p class="last">我爱你呀老婆！生日快乐！</p>
+    </div>
+
+    <div class="sign">
+      <div class="s1" id="sign">—— 永远爱你的 老公</div>
+      <div class="s2" id="date"></div>
+    </div>
+  </div>
+</main>
+
+<audio id="bgm" src="birthday-music.mp3" loop preload="auto" playsinline></audio>
+
+<noscript><style>.body p{opacity:1;transform:none}</style></noscript>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================= 想改的都在这儿 ================= */
+  var CONFIG = {
+    her:       '宝宝',                                  // 信的抬头
+    sign:      '—— 永远爱你的 西西堡',                   // 落款
+    date:      '',                                       // 留空 = 打开那天自动写；想固定就写 '2026.12.12'
+    titleBefore: '帮我砍一刀，就差你了！',               // 发出去时显示的标题（骗她的那句）
+    titleAfter:  '宝宝，生日快乐'                        // 打开之后变成这个
+  };
+
+  document.getElementById('salut').textContent = CONFIG.her + '：';
+  document.getElementById('sign').textContent  = CONFIG.sign;
+  document.getElementById('date').textContent  = CONFIG.date || today();
+  document.title = CONFIG.titleAfter;
+
+  function today(){
+    var d = new Date();
+    return d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日';
+  }
+
+  /* ================= 回到册子 ================= */
+  document.getElementById('back-btn').onclick = function(){
+    try { pauseMusic(); } catch(e) {}
+    if (history.length > 1) history.back();
+    else location.href = './index.html';
+  };
+
+  /* ================= 打开就是信 ================= */
+  reveal();
+
+  /* ================= 段落淡入 ================= */
+  function reveal(){
+    var ps = [].slice.call(document.querySelectorAll('#body p'));
+    if (!('IntersectionObserver' in window)) {
+      ps.forEach(function(p){ p.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) {
+          en.target.style.transitionDelay = (en.target.dataset.i % 2) * 90 + 'ms';
+          en.target.classList.add('in');
+          io.unobserve(en.target);
+        }
+      });
+    }, { rootMargin:'0px 0px -6% 0px', threshold:.1 });
+    ps.forEach(function(p, i){ p.dataset.i = i; io.observe(p); });
+  }
+
+  /* ================= 音乐 ================= */
+  var bgm = document.getElementById('bgm');
+  var btn = document.getElementById('bgm-btn');
+  var txt = document.getElementById('bgm-txt');
+  var MANUAL = false;   // 用户自己关掉之后就别再自动播
+
+  function paint(on){
+    btn.classList.toggle('is-playing', !!on);
+    btn.classList.toggle('is-off', !on);
+    txt.textContent = on ? '音乐' : '点这里放音乐';
+  }
+
+  function playMusic(){
+    if (MANUAL) return;
+    try {
+      var p = bgm.play();
+      if (p && p.then) {
+        p.then(function(){ paint(true); })
+         .catch(function(){ paint(false); });
+      } else paint(true);
+    } catch (e) { paint(false); }
+  }
+
+  function pauseMusic(){
+    try { bgm.pause(); } catch (e) {}
+    paint(false);
+  }
+
+  btn.onclick = function(){
+    if (bgm.paused) { MANUAL = false; playMusic(); }
+    else { MANUAL = true; pauseMusic(); }
+  };
+
+  bgm.addEventListener('playing', function(){ paint(true); });
+  bgm.addEventListener('pause', function(){ paint(false); });
+
+  /* 一进页面就试着放；手机不让自动放的话，点一下 ♪ 就行 */
+  paint(false);
+  playMusic();
+  window.addEventListener('load', playMusic);
+  document.addEventListener('touchstart', function once(){
+    if (bgm.paused && !MANUAL) playMusic();
+  }, { once: true, passive: true });
+  document.addEventListener('click', function once(){
+    if (bgm.paused && !MANUAL) playMusic();
+  }, { once: true });
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible' && !MANUAL && bgm.paused) playMusic();
+  });
+
+  /* ================= 落桂 ================= */
+  var PETAL = '<svg viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg">'
+    + '<g fill="currentColor">'
+    + '<ellipse cx="6" cy="2.9" rx="2" ry="2.6"/>'
+    + '<ellipse cx="6" cy="9.1" rx="2" ry="2.6"/>'
+    + '<ellipse cx="2.9" cy="6" rx="2.6" ry="2"/>'
+    + '<ellipse cx="9.1" cy="6" rx="2.6" ry="2"/>'
+    + '</g></svg>';
+
+  function petals(n){
+    var box = document.getElementById('petals');
+    if (box.dataset.done) return;
+    box.dataset.done = '1';
+    var colors = ['#e0a83c', '#e7bd63', '#d59a2e', '#eccb84'];
+    for (var i = 0; i < n; i++) {
+      var d = document.createElement('div');
+      var size = 6.5 + Math.random() * 4.5;
+      d.className = 'petal';
+      d.style.left = (Math.random() * 96 + 2) + '%';
+      d.style.width = size + 'px';
+      d.style.height = size + 'px';
+      d.style.color = colors[i % colors.length];
+      d.style.opacity = (0.20 + Math.random() * 0.22).toFixed(2);
+      d.style.setProperty('--dx', (Math.random() * 140 - 70).toFixed(0) + 'px');
+      d.style.setProperty('--rot', (Math.random() * 300 + 140).toFixed(0) + 'deg');
+      d.style.animationDuration = (16 + Math.random() * 14).toFixed(1) + 's';
+      d.style.animationDelay = (-Math.random() * 22).toFixed(1) + 's';
+      d.innerHTML = PETAL;
+      box.appendChild(d);
+    }
+  }
+
+  petals(window.innerWidth < 420 ? 11 : 15);
+})();
+</script>
+</body>
+</html>
