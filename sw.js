@@ -5,7 +5,7 @@
    改了 index.html / styles.css / app.js / data.js 之后，
    把下面的 CACHE 版本号 +1，用户下次打开就会自动换新。
    ============================================================ */
-const CACHE = 'shijiu-v3.9.2';
+const CACHE = 'shijiu-v3.9.3';
 const ASSETS = [
   './',
   './index.html',
@@ -16,7 +16,8 @@ const ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './birthday.html'
 ];
 
 self.addEventListener('install', (e) => {
